@@ -1,0 +1,61 @@
+{
+  "overrides": [],
+  "reviewed_contexts": [
+    {
+      "final_context_chunk_ids": [
+        "product_overview_chunk_1",
+        "security_chunk_1",
+        "product_overview_chunk_2"
+      ],
+      "original_retrieved_chunk_ids": [
+        "product_overview_chunk_1",
+        "security_chunk_1",
+        "product_overview_chunk_2"
+      ],
+      "override_applied": false,
+      "query_id": "Q1"
+    },
+    {
+      "final_context_chunk_ids": [
+        "product_overview_chunk_2",
+        "product_overview_chunk_1",
+        "security_chunk_1"
+      ],
+      "original_retrieved_chunk_ids": [
+        "product_overview_chunk_2",
+        "product_overview_chunk_1",
+        "security_chunk_1"
+      ],
+      "override_applied": false,
+      "query_id": "Q2"
+    },
+    {
+      "final_context_chunk_ids": [
+        "billing_chunk_1",
+        "security_chunk_1",
+        "product_overview_chunk_2"
+      ],
+      "original_retrieved_chunk_ids": [
+        "billing_chunk_1",
+        "security_chunk_1",
+        "product_overview_chunk_2"
+      ],
+      "override_applied": false,
+      "query_id": "Q3"
+    },
+    {
+      "final_context_chunk_ids": [
+        "security_chunk_1",
+        "product_overview_chunk_2",
+        "product_overview_chunk_1"
+      ],
+      "original_retrieved_chunk_ids": [
+        "security_chunk_1",
+        "product_overview_chunk_2",
+        "product_overview_chunk_1"
+      ],
+      "override_applied": false,
+      "query_id": "Q4"
+    }
+  ]
+}

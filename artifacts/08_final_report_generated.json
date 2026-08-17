@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "citation_grounding": "Answers cite chunk IDs generated from disk-loaded documents.",
+    "input": {
+      "audits": 4
+    },
+    "json_artifact": "final_report.md",
+    "output": {
+      "path": "final_report.md"
+    }
+  },
+  "data": {},
+  "stage": "FINAL_REPORT_GENERATED",
+  "stage_index": 8,
+  "timestamp": "2026-08-17T17:09:28+00:00"
+}

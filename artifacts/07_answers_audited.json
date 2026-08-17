@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "citation_grounding": "Answers cite chunk IDs generated from disk-loaded documents.",
+    "input": {
+      "review": "review_overrides.json"
+    },
+    "json_artifact": "answer_audit.json",
+    "output": {
+      "audits": 4
+    }
+  },
+  "data": {},
+  "stage": "ANSWERS_AUDITED",
+  "stage_index": 7,
+  "timestamp": "2026-08-17T17:09:28+00:00"
+}

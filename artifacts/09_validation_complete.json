@@ -1,0 +1,26 @@
+{
+  "contract": {
+    "citation_grounding": "Answers cite chunk IDs generated from disk-loaded documents.",
+    "input": {
+      "artifacts": [
+        "chunks.json",
+        "index_metadata.json",
+        "retrieval_results.json",
+        "draft_answers.json",
+        "review_overrides.json",
+        "answer_audit.json",
+        "final_report.md",
+        "llm_calls.jsonl"
+      ]
+    },
+    "json_artifact": null,
+    "output": {
+      "errors": [],
+      "valid": true
+    }
+  },
+  "data": {},
+  "stage": "VALIDATION_COMPLETE",
+  "stage_index": 9,
+  "timestamp": "2026-08-17T17:09:28+00:00"
+}

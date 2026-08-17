@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "citation_grounding": "Answers cite chunk IDs generated from disk-loaded documents.",
+    "input": {
+      "drafts": 4
+    },
+    "json_artifact": "review_overrides.json",
+    "output": {
+      "overrides": 0
+    }
+  },
+  "data": {},
+  "stage": "HUMAN_REVIEW_COMPLETE",
+  "stage_index": 6,
+  "timestamp": "2026-08-17T17:09:28+00:00"
+}

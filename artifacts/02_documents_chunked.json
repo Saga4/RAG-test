@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "citation_grounding": "Answers cite chunk IDs generated from disk-loaded documents.",
+    "input": {
+      "documents": 3
+    },
+    "json_artifact": "chunks.json",
+    "output": {
+      "chunks": 4
+    }
+  },
+  "data": {},
+  "stage": "DOCUMENTS_CHUNKED",
+  "stage_index": 2,
+  "timestamp": "2026-08-17T17:09:28+00:00"
+}

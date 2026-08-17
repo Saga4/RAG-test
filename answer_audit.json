@@ -1,0 +1,34 @@
+[
+  {
+    "audit_label": "pass",
+    "citation_check": "citations match final context",
+    "hallucination_risk": "low",
+    "query_id": "Q1",
+    "recommended_fix": "No change recommended.",
+    "support_assessment": "The answer is supported by cited chunks in the final context."
+  },
+  {
+    "audit_label": "pass",
+    "citation_check": "citations match final context",
+    "hallucination_risk": "low",
+    "query_id": "Q2",
+    "recommended_fix": "No change recommended.",
+    "support_assessment": "The answer is supported by cited chunks in the final context."
+  },
+  {
+    "audit_label": "pass",
+    "citation_check": "citations match final context",
+    "hallucination_risk": "low",
+    "query_id": "Q3",
+    "recommended_fix": "No change recommended.",
+    "support_assessment": "The answer is supported by cited chunks in the final context."
+  },
+  {
+    "audit_label": "pass",
+    "citation_check": "citations match final context",
+    "hallucination_risk": "low",
+    "query_id": "Q4",
+    "recommended_fix": "No change recommended.",
+    "support_assessment": "The answer is supported by cited chunks in the final context."
+  }
+]

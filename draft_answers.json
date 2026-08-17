@@ -1,0 +1,38 @@
+[
+  {
+    "answer": "The platform retains event data\nfor 13 months on the standard plan and 36 months on the enterprise plan.",
+    "citations": [
+      "product_overview_chunk_1"
+    ],
+    "label": "supported",
+    "query_id": "Q1",
+    "reasoning_summary": "The answer is drawn from retrieved chunks with non-zero retrieval scores."
+  },
+  {
+    "answer": "Authentication supports email-password, SSO via SAML, and SCIM provisioning on enterprise plans.",
+    "citations": [
+      "product_overview_chunk_2"
+    ],
+    "label": "supported",
+    "query_id": "Q2",
+    "reasoning_summary": "The answer is drawn from retrieved chunks with non-zero retrieval scores."
+  },
+  {
+    "answer": "Refunds are not offered for partial months, except where required by law.",
+    "citations": [
+      "billing_chunk_1"
+    ],
+    "label": "supported",
+    "query_id": "Q3",
+    "reasoning_summary": "The answer is drawn from retrieved chunks with non-zero retrieval scores."
+  },
+  {
+    "answer": "The service is not described as HIPAA compliant in current public documentation.",
+    "citations": [
+      "security_chunk_1"
+    ],
+    "label": "supported",
+    "query_id": "Q4",
+    "reasoning_summary": "The answer is drawn from retrieved chunks with non-zero retrieval scores."
+  }
+]

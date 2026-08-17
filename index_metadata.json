@@ -1,0 +1,12 @@
+{
+  "built_at": "2026-08-17T17:09:28+00:00",
+  "chunk_count": 4,
+  "document_count": 3,
+  "feature_count": 199,
+  "index_algorithm": "scikit-learn TfidfVectorizer",
+  "retrieval_modes_supported": [
+    "tfidf",
+    "keyword"
+  ],
+  "selected_mode": "tfidf"
+}

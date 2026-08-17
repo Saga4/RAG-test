@@ -1,0 +1,32 @@
+{
+  "contract": {
+    "citation_grounding": "Answers cite chunk IDs generated from disk-loaded documents.",
+    "input": {
+      "validation": {
+        "errors": [],
+        "valid": true
+      }
+    },
+    "json_artifact": null,
+    "output": {
+      "chunks": 4,
+      "llm_mode": "local",
+      "queries": 4,
+      "required_artifacts": [
+        "chunks.json",
+        "index_metadata.json",
+        "retrieval_results.json",
+        "draft_answers.json",
+        "review_overrides.json",
+        "answer_audit.json",
+        "final_report.md",
+        "llm_calls.jsonl"
+      ],
+      "status": "complete"
+    }
+  },
+  "data": {},
+  "stage": "RESULTS_FINALISED",
+  "stage_index": 10,
+  "timestamp": "2026-08-17T17:09:28+00:00"
+}

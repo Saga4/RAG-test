@@ -1,0 +1,20 @@
+{
+  "contract": {
+    "citation_grounding": "Answers cite chunk IDs generated from disk-loaded documents.",
+    "input": {
+      "argv": {
+        "interactive_review": false,
+        "llm_mode": "local",
+        "override_file": null
+      }
+    },
+    "json_artifact": null,
+    "output": {
+      "stage_count": 11
+    }
+  },
+  "data": {},
+  "stage": "INIT",
+  "stage_index": 0,
+  "timestamp": "2026-08-17T17:09:28+00:00"
+}

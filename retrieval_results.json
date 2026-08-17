@@ -1,0 +1,98 @@
+[
+  {
+    "query_id": "Q1",
+    "question": "How long is event data retained on the standard plan?",
+    "retrieved_chunks": [
+      {
+        "chunk_id": "product_overview_chunk_1",
+        "document_name": "product_overview.txt",
+        "rank": 1,
+        "retrieval_score": 0.29924
+      },
+      {
+        "chunk_id": "security_chunk_1",
+        "document_name": "security.txt",
+        "rank": 2,
+        "retrieval_score": 0.114055
+      },
+      {
+        "chunk_id": "product_overview_chunk_2",
+        "document_name": "product_overview.txt",
+        "rank": 3,
+        "retrieval_score": 0.0
+      }
+    ]
+  },
+  {
+    "query_id": "Q2",
+    "question": "Does the product support SCIM provisioning?",
+    "retrieved_chunks": [
+      {
+        "chunk_id": "product_overview_chunk_2",
+        "document_name": "product_overview.txt",
+        "rank": 1,
+        "retrieval_score": 0.292037
+      },
+      {
+        "chunk_id": "product_overview_chunk_1",
+        "document_name": "product_overview.txt",
+        "rank": 2,
+        "retrieval_score": 0.058145
+      },
+      {
+        "chunk_id": "security_chunk_1",
+        "document_name": "security.txt",
+        "rank": 3,
+        "retrieval_score": 0.0
+      }
+    ]
+  },
+  {
+    "query_id": "Q3",
+    "question": "Can customers get refunds for unused days in a month?",
+    "retrieved_chunks": [
+      {
+        "chunk_id": "billing_chunk_1",
+        "document_name": "billing.txt",
+        "rank": 1,
+        "retrieval_score": 0.147938
+      },
+      {
+        "chunk_id": "security_chunk_1",
+        "document_name": "security.txt",
+        "rank": 2,
+        "retrieval_score": 0.129271
+      },
+      {
+        "chunk_id": "product_overview_chunk_2",
+        "document_name": "product_overview.txt",
+        "rank": 3,
+        "retrieval_score": 0.0
+      }
+    ]
+  },
+  {
+    "query_id": "Q4",
+    "question": "Is the service HIPAA compliant?",
+    "retrieved_chunks": [
+      {
+        "chunk_id": "security_chunk_1",
+        "document_name": "security.txt",
+        "rank": 1,
+        "retrieval_score": 0.223904
+      },
+      {
+        "chunk_id": "product_overview_chunk_2",
+        "document_name": "product_overview.txt",
+        "rank": 2,
+        "retrieval_score": 0.0
+      },
+      {
+        "chunk_id": "product_overview_chunk_1",
+        "document_name": "product_overview.txt",
+        "rank": 3,
+        "retrieval_score": 0.0
+      }
+    ]
+  }
+]

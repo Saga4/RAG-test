@@ -1,0 +1,22 @@
+[
+  {
+    "description": "No retrieval failure observed from available artifacts.",
+    "failure_type": "none",
+    "query_id": "Q1"
+  },
+  {
+    "description": "No retrieval failure observed from available artifacts.",
+    "failure_type": "none",
+    "query_id": "Q2"
+  },
+  {
+    "description": "No retrieval failure observed from available artifacts.",
+    "failure_type": "none",
+    "query_id": "Q3"
+  },
+  {
+    "description": "No retrieval failure observed from available artifacts.",
+    "failure_type": "none",
+    "query_id": "Q4"
+  }
+]
