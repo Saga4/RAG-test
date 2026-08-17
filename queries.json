@@ -2,19 +2,31 @@
   "queries": [
     {
       "query_id": "Q1",
-      "question": "How long is event data retained on the standard plan?"
+      "question": "How long is event data retained on the standard plan?",
+      "expected_evidence": [
+        "product_overview.txt"
+      ]
     },
     {
       "query_id": "Q2",
-      "question": "Does the product support SCIM provisioning?"
+      "question": "Does the product support SCIM provisioning?",
+      "expected_evidence": [
+        "product_overview.txt"
+      ]
     },
     {
       "query_id": "Q3",
-      "question": "Can customers get refunds for unused days in a month?"
+      "question": "Can customers get refunds for unused days in a month?",
+      "expected_evidence": [
+        "billing.txt"
+      ]
     },
     {
       "query_id": "Q4",
-      "question": "Is the service HIPAA compliant?"
+      "question": "Is the service HIPAA compliant?",
+      "expected_evidence": [
+        "security.txt"
+      ]
     }
   ]
 }

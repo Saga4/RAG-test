@@ -33,6 +33,7 @@ STAGES = [
 
 
 def load_json(path: Path, errors: list[str]) -> Any:
+    """Load a JSON artifact and collect errors instead of raising."""
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -43,6 +44,7 @@ def load_json(path: Path, errors: list[str]) -> Any:
 
 
 def load_llm_calls(errors: list[str]) -> list[dict[str, Any]]:
+    """Read llm_calls.jsonl and verify each log record has required fields."""
     path = ROOT / "llm_calls.jsonl"
     if not path.exists():
         errors.append("Missing llm_calls.jsonl")
@@ -64,11 +66,13 @@ def load_llm_calls(errors: list[str]) -> list[dict[str, Any]]:
 
 
 def require(condition: bool, errors: list[str], message: str) -> None:
+    """Add a validation error when a required condition is false."""
     if not condition:
         errors.append(message)
 
 
 def validate_inputs(errors: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Check that source documents, queries, and policy exist on disk."""
     docs_dir = ROOT / "documents"
     require(docs_dir.exists(), errors, "documents/ directory is missing")
     require(bool(list(docs_dir.glob("*.txt"))), errors, "documents/ must contain .txt files")
@@ -81,6 +85,7 @@ def validate_inputs(errors: list[str]) -> tuple[list[dict[str, Any]], dict[str, 
 
 
 def validate_chunks(chunks: Any, errors: list[str]) -> None:
+    """Check chunk records have stable IDs, document names, ranges, and text."""
     require(isinstance(chunks, list) and bool(chunks), errors, "chunks.json must contain a non-empty list")
     required = {"chunk_id", "document_name", "start_char", "end_char", "text"}
     for chunk in chunks or []:
@@ -96,6 +101,7 @@ def validate_retrieval(
     chunks: list[dict[str, Any]],
     errors: list[str],
 ) -> dict[str, set[str]]:
+    """Check each query has retrieved chunks that exist in chunks.json."""
     require(isinstance(retrieval, list), errors, "retrieval_results.json must contain a list")
     chunk_ids = {chunk["chunk_id"] for chunk in chunks or []}
     retrieved_by_query: dict[str, set[str]] = {}
@@ -122,6 +128,7 @@ def validate_drafts(
     retrieved_by_query: dict[str, set[str]],
     errors: list[str],
 ) -> None:
+    """Check draft labels and citations obey the answer policy."""
     allowed = set(policy.get("answer_policy", {}).get("allowed_labels", []))
     require(isinstance(drafts, list), errors, "draft_answers.json must contain a list")
     for draft in drafts or []:
@@ -135,6 +142,7 @@ def validate_drafts(
 
 
 def validate_review(review: Any, chunks: list[dict[str, Any]], errors: list[str]) -> dict[str, list[str]]:
+    """Check human-reviewed final context uses known chunk IDs."""
     require(isinstance(review, dict), errors, "review_overrides.json must contain an object")
     chunk_ids = {chunk["chunk_id"] for chunk in chunks or []}
     final_context: dict[str, list[str]] = {}
@@ -156,6 +164,7 @@ def validate_audit(
     calls: list[dict[str, Any]],
     errors: list[str],
 ) -> None:
+    """Check audits are one-per-query and each query has audit call logs."""
     require(isinstance(audits, list), errors, "answer_audit.json must contain a list")
     query_ids = {query.get("query_id") for query in queries}
     audit_ids = {audit.get("query_id") for audit in audits or []}
@@ -173,6 +182,7 @@ def validate_audit(
 
 
 def validate_stage_order(calls: list[dict[str, Any]], errors: list[str]) -> None:
+    """Check stage artifacts exist and chunking happened before LLM logging."""
     stage_files = []
     artifacts_dir = ROOT / "artifacts"
     for index, stage in enumerate(STAGES):
@@ -186,6 +196,7 @@ def validate_stage_order(calls: list[dict[str, Any]], errors: list[str]) -> None
 
 
 def validate_final_report(final_context: dict[str, list[str]], errors: list[str]) -> None:
+    """Check the final report includes required sections and reviewed context."""
     path = ROOT / "final_report.md"
     if not path.exists():
         errors.append("Missing final_report.md")
@@ -208,12 +219,14 @@ def validate_final_report(final_context: dict[str, list[str]], errors: list[str]
 
 
 def validate_index_metadata(metadata: Any, errors: list[str]) -> None:
+    """Check index metadata records the retrieval mode and TF-IDF algorithm."""
     require(isinstance(metadata, dict), errors, "index_metadata.json must contain an object")
     require(metadata.get("selected_mode") in {"tfidf", "keyword"}, errors, "index_metadata.json must record selected retrieval mode")
     require(metadata.get("index_algorithm") == "scikit-learn TfidfVectorizer", errors, "index_metadata.json must record TF-IDF index algorithm")
 
 
 def validate() -> list[str]:
+    """Run every repository validation check and return all failures."""
     errors: list[str] = []
     queries, policy = validate_inputs(errors)
     for name in REQUIRED_FILES:
@@ -234,6 +247,7 @@ def validate() -> list[str]:
 
 
 def main() -> int:
+    """CLI entrypoint for validation."""
     errors = validate()
     result = {"valid": not errors, "errors": errors}
     print(json.dumps(result, indent=2, sort_keys=True))

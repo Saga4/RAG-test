@@ -1,0 +1,89 @@
+{
+  "audit_pass_rate": 1.0,
+  "audit_passed": 4,
+  "grounding_verification_rate": 1.0,
+  "grounding_verified": 4,
+  "per_query_grounding": [
+    {
+      "audit_passed": true,
+      "citation_ids_in_final_context": true,
+      "citation_ids_in_retrieval": true,
+      "citations": [
+        "product_overview_chunk_1"
+      ],
+      "grounded": true,
+      "query_id": "Q1"
+    },
+    {
+      "audit_passed": true,
+      "citation_ids_in_final_context": true,
+      "citation_ids_in_retrieval": true,
+      "citations": [
+        "product_overview_chunk_2"
+      ],
+      "grounded": true,
+      "query_id": "Q2"
+    },
+    {
+      "audit_passed": true,
+      "citation_ids_in_final_context": true,
+      "citation_ids_in_retrieval": true,
+      "citations": [
+        "billing_chunk_1"
+      ],
+      "grounded": true,
+      "query_id": "Q3"
+    },
+    {
+      "audit_passed": true,
+      "citation_ids_in_final_context": true,
+      "citation_ids_in_retrieval": true,
+      "citations": [
+        "security_chunk_1"
+      ],
+      "grounded": true,
+      "query_id": "Q4"
+    }
+  ],
+  "retrieval_hit_at_k": 1.0,
+  "retrieval_recall_at_k": 1.0,
+  "supported_answers": 4,
+  "supported_rate": 1.0,
+  "total_queries": 4,
+  "validation_checks": {
+    "checks": [
+      {
+        "name": "required artifacts exist",
+        "passed": true
+      },
+      {
+        "name": "every query has retrieval results",
+        "passed": true
+      },
+      {
+        "name": "draft labels are allowed",
+        "passed": true
+      },
+      {
+        "name": "draft citations reference retrieved chunks",
+        "passed": true
+      },
+      {
+        "name": "one draft LLM call record per query",
+        "passed": true
+      },
+      {
+        "name": "one audit LLM call record per query",
+        "passed": true
+      },
+      {
+        "name": "one audit result per query",
+        "passed": true
+      }
+    ],
+    "failed": 0,
+    "passed": 7,
+    "total": 7
+  },
+  "validation_pass_rate": 1.0
+}

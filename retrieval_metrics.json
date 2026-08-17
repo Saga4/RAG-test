@@ -1,0 +1,51 @@
+{
+  "evaluated_queries": 4,
+  "hit_at_k": 1.0,
+  "per_query": [
+    {
+      "expected_evidence": [
+        "product_overview.txt"
+      ],
+      "hit_at_k": true,
+      "matched_evidence": [
+        "product_overview.txt"
+      ],
+      "query_id": "Q1",
+      "recall_at_k": 1.0
+    },
+    {
+      "expected_evidence": [
+        "product_overview.txt"
+      ],
+      "hit_at_k": true,
+      "matched_evidence": [
+        "product_overview.txt"
+      ],
+      "query_id": "Q2",
+      "recall_at_k": 1.0
+    },
+    {
+      "expected_evidence": [
+        "billing.txt"
+      ],
+      "hit_at_k": true,
+      "matched_evidence": [
+        "billing.txt"
+      ],
+      "query_id": "Q3",
+      "recall_at_k": 1.0
+    },
+    {
+      "expected_evidence": [
+        "security.txt"
+      ],
+      "hit_at_k": true,
+      "matched_evidence": [
+        "security.txt"
+      ],
+      "query_id": "Q4",
+      "recall_at_k": 1.0
+    }
+  ],
+  "recall_at_k": 1.0
+}

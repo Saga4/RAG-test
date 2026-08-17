@@ -50,18 +50,23 @@ REQUIRED_ROOT_ARTIFACTS = [
 
 
 class PipelineError(RuntimeError):
+    """Raised when the pipeline cannot safely continue."""
+
     pass
 
 
 def utc_now() -> str:
+    """Return the current UTC time in a stable ISO format."""
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
 def write_json(path: Path, payload: Any) -> None:
+    """Write a readable JSON artifact to disk."""
     path.write_text(json.dumps(payload, indent=2, sort_keys=True), encoding="utf-8")
 
 
 def load_json(path: Path) -> Any:
+    """Load a required JSON file and fail with a useful message if it is bad."""
     if not path.exists():
         raise PipelineError(f"Required input missing: {path}")
     try:
@@ -71,6 +76,7 @@ def load_json(path: Path) -> Any:
 
 
 def load_env(path: Path) -> dict[str, str]:
+    """Load local .env values without writing secret values into artifacts."""
     loaded: dict[str, str] = {}
     if not path.exists():
         return loaded
@@ -89,6 +95,7 @@ def load_env(path: Path) -> dict[str, str]:
 
 
 def save_stage_artifact(stage: str, payload: dict[str, Any]) -> None:
+    """Record the state-machine contract and output summary for one stage."""
     if stage not in STAGES:
         raise PipelineError(f"Unknown stage: {stage}")
     STAGE_ARTIFACTS_DIR.mkdir(exist_ok=True)
@@ -109,8 +116,10 @@ def save_stage_artifact(stage: str, payload: dict[str, Any]) -> None:
 
 
 def clean_generated_artifacts() -> None:
+    """Remove generated outputs so each run starts from fresh artifacts."""
     for name in REQUIRED_ROOT_ARTIFACTS + [
         "retrieval_metrics.json",
+        "evaluation_metrics.json",
         "revised_answers.json",
         "retrieval_error_analysis.json",
     ]:
@@ -120,6 +129,7 @@ def clean_generated_artifacts() -> None:
 
 
 def normalize_policy(raw_policy: dict[str, Any]) -> dict[str, Any]:
+    """Convert policy.json into the internal shape used by the pipeline."""
     retrieval = raw_policy.get("retrieval", {})
     answer_policy = raw_policy.get("answer_policy", {})
     allowed_labels = answer_policy.get("allowed_labels", ["supported", "insufficient_support", "not_in_corpus"])
@@ -142,6 +152,7 @@ def normalize_policy(raw_policy: dict[str, Any]) -> dict[str, Any]:
 
 
 def normalize_queries(raw_queries: dict[str, Any]) -> list[dict[str, Any]]:
+    """Read query records and preserve optional expected evidence labels."""
     queries = raw_queries.get("queries")
     if not isinstance(queries, list) or not queries:
         raise PipelineError("queries.json must contain a non-empty 'queries' list")
@@ -162,6 +173,7 @@ def normalize_queries(raw_queries: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def read_documents(documents_dir: Path) -> list[dict[str, Any]]:
+    """Read non-empty .txt files from the knowledge-base directory."""
     if not documents_dir.exists():
         raise PipelineError(f"documents/ directory is missing: {documents_dir}")
     documents = []
@@ -175,6 +187,7 @@ def read_documents(documents_dir: Path) -> list[dict[str, Any]]:
 
 
 def deterministic_chunks(documents: list[dict[str, Any]], chunk_size: int, overlap: int) -> list[dict[str, Any]]:
+    """Split documents into repeatable character chunks before retrieval."""
     if chunk_size <= 0:
         raise PipelineError("policy retrieval.chunk_size_chars must be positive")
     if overlap < 0 or overlap >= chunk_size:
@@ -213,6 +226,7 @@ def deterministic_chunks(documents: list[dict[str, Any]], chunk_size: int, overl
 
 
 def build_index(chunks: list[dict[str, Any]], mode: str) -> tuple[Any, Any, dict[str, Any]]:
+    """Build the sklearn TF-IDF matrix and metadata used for retrieval."""
     texts = [chunk["text"] for chunk in chunks]
     if mode not in {"tfidf", "keyword"}:
         raise PipelineError("policy retrieval.mode must be 'tfidf' or 'keyword'")
@@ -231,10 +245,12 @@ def build_index(chunks: list[dict[str, Any]], mode: str) -> tuple[Any, Any, dict
 
 
 def tokenize(text: str) -> list[str]:
+    """Turn text into lowercase alphanumeric tokens."""
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
 def token_roots(text: str) -> set[str]:
+    """Make simple token roots so local matching handles plurals and endings."""
     roots = set()
     for token in tokenize(text):
         root = token
@@ -247,6 +263,7 @@ def token_roots(text: str) -> set[str]:
 
 
 def keyword_score(question: str, chunk_text: str) -> float:
+    """Score a chunk by simple token overlap with the question."""
     question_terms = Counter(tokenize(question))
     chunk_terms = Counter(tokenize(chunk_text))
     if not question_terms:
@@ -262,6 +279,7 @@ def retrieve_queries(
     vectorizer: Any,
     matrix: Any,
 ) -> list[dict[str, Any]]:
+    """Retrieve top-k chunks for every query and keep ranks observable."""
     top_k = min(policy["retrieval"]["top_k"], len(chunks))
     mode = policy["retrieval"]["mode"]
     results = []
@@ -295,10 +313,12 @@ def retrieve_queries(
 
 
 def chunks_by_id(chunks: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Index chunk records by chunk_id for fast validation and lookup."""
     return {chunk["chunk_id"]: chunk for chunk in chunks}
 
 
 def prompt_hash(prompt: str) -> str:
+    """Hash prompts so LLM calls are traceable without storing full prompts."""
     return hashlib.sha256(prompt.encode("utf-8")).hexdigest()
 
 
@@ -311,6 +331,7 @@ def append_llm_call(
     input_artifacts: list[str],
     output_artifact: str,
 ) -> None:
+    """Append one JSONL audit record for a generation or audit call."""
     record = {
         "stage": stage,
         "query_id": query_id,
@@ -326,6 +347,7 @@ def append_llm_call(
 
 
 def azure_client_from_env() -> Any:
+    """Create the Azure OpenAI or Foundry v1 client from environment values."""
     endpoint = os.environ.get("AZURE_OPENAI_ENDPOINT", "").strip()
     api_key = os.environ.get("AZURE_OPENAI_API_KEY", "").strip()
     api_version = os.environ.get("AZURE_OPENAI_API_VERSION", "").strip()
@@ -343,6 +365,7 @@ def azure_client_from_env() -> Any:
 
 
 def call_azure_responses(client: Any, model: str, prompt: str) -> str:
+    """Call the Azure/OpenAI Responses API and return model text."""
     response = client.responses.create(
         model=model,
         input=[
@@ -357,6 +380,7 @@ def call_azure_responses(client: Any, model: str, prompt: str) -> str:
 
 
 def extract_json_object(text: str) -> dict[str, Any]:
+    """Parse strict JSON from an LLM response, including fenced JSON blocks."""
     stripped = text.strip()
     if stripped.startswith("```"):
         stripped = re.sub(r"^```(?:json)?", "", stripped).strip()
@@ -368,6 +392,7 @@ def extract_json_object(text: str) -> dict[str, Any]:
 
 
 def relevant_evidence(question: str, final_chunks: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """Find local evidence sentences that overlap with the question."""
     question_terms = token_roots(question) - {
         "a",
         "an",
@@ -394,6 +419,7 @@ def relevant_evidence(question: str, final_chunks: list[dict[str, Any]]) -> list
 
 
 def relevant_sentences(question: str, final_chunks: list[dict[str, Any]]) -> list[str]:
+    """Return only the evidence sentence text for simple revised answers."""
     return [sentence for _, sentence in relevant_evidence(question, final_chunks)]
 
 
@@ -403,6 +429,7 @@ def local_draft_answer(
     chunk_lookup: dict[str, dict[str, Any]],
     policy: dict[str, Any],
 ) -> dict[str, Any]:
+    """Create a deterministic draft answer when external LLM calls are off."""
     max_citations = policy["answer_policy"]["max_citations_per_answer"]
     positive = [item for item in retrieved if item["retrieval_score"] > 0]
     candidate_ids = [item["chunk_id"] for item in positive[:max_citations]]
@@ -435,6 +462,7 @@ def local_draft_answer(
 
 
 def draft_prompt(query: dict[str, Any], retrieved_chunks: list[dict[str, Any]], policy: dict[str, Any]) -> str:
+    """Build the Stage 1 prompt with question, retrieved chunks, and policy."""
     return json.dumps(
         {
             "task": "Generate one grounded draft answer as JSON.",
@@ -461,6 +489,7 @@ def generate_draft_answers(
     policy: dict[str, Any],
     llm_mode: str,
 ) -> list[dict[str, Any]]:
+    """Generate one draft answer per query after retrieval is complete."""
     lookup = chunks_by_id(chunks)
     retrieval_by_query = {item["query_id"]: item for item in retrieval_results}
     provider = "local_stub"
@@ -501,6 +530,7 @@ def normalize_draft(
     retrieved: list[dict[str, Any]],
     policy: dict[str, Any],
 ) -> dict[str, Any]:
+    """Force draft answers into the required schema and citation rules."""
     allowed = set(policy["answer_policy"]["allowed_labels"])
     retrieved_ids = {item["chunk_id"] for item in retrieved}
     label = draft.get("label")
@@ -522,6 +552,7 @@ def normalize_draft(
 
 
 def display_review(retrieval_results: list[dict[str, Any]], drafts: list[dict[str, Any]]) -> None:
+    """Show retrieved chunks and draft labels for the human checkpoint."""
     labels = {draft["query_id"]: draft["label"] for draft in drafts}
     print("\nHuman review checkpoint")
     for result in retrieval_results:
@@ -532,6 +563,7 @@ def display_review(retrieval_results: list[dict[str, Any]], drafts: list[dict[st
 
 
 def parse_override_lines(lines: list[str], chunk_lookup: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
+    """Parse human override lines and reject unknown chunk IDs."""
     overrides: dict[str, list[str]] = {}
     for raw_line in lines:
         line = raw_line.strip()
@@ -559,6 +591,7 @@ def human_review_checkpoint(
     interactive: bool,
     override_file: Path | None,
 ) -> dict[str, Any]:
+    """Let a reviewer replace retrieved chunks before the audit stage."""
     chunk_lookup = chunks_by_id(chunks)
     display_review(retrieval_results, drafts)
     lines: list[str] = []
@@ -603,6 +636,7 @@ def audit_prompt(
     final_chunks: list[dict[str, Any]],
     policy: dict[str, Any],
 ) -> str:
+    """Build the Stage 2 prompt using the final reviewed context."""
     return json.dumps(
         {
             "task": "Audit one draft answer against final context and return strict JSON.",
@@ -631,6 +665,7 @@ def local_audit(
     final_chunks: list[dict[str, Any]],
     policy: dict[str, Any],
 ) -> dict[str, Any]:
+    """Run a deterministic audit when external LLM audit calls are off."""
     final_ids = {chunk["chunk_id"] for chunk in final_chunks}
     citations = set(draft.get("citations", []))
     citations_in_context = citations <= final_ids and bool(citations)
@@ -671,6 +706,7 @@ def run_answer_audit(
     policy: dict[str, Any],
     llm_mode: str,
 ) -> list[dict[str, Any]]:
+    """Audit each query separately after human review is complete."""
     lookup = chunks_by_id(chunks)
     query_by_id = {query["query_id"]: query for query in queries}
     draft_by_id = {draft["query_id"]: draft for draft in drafts}
@@ -706,6 +742,7 @@ def run_answer_audit(
 
 
 def normalize_audit(audit: dict[str, Any], query_id: str) -> dict[str, Any]:
+    """Force audit output into the required schema and allowed values."""
     audit_label = audit.get("audit_label") if audit.get("audit_label") in {"pass", "fail"} else "fail"
     risk = audit.get("hallucination_risk") if audit.get("hallucination_risk") in {"low", "medium", "high"} else "high"
     return {
@@ -725,6 +762,7 @@ def generate_revised_answers(
     review: dict[str, Any],
     chunks: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
+    """Create conservative revised answers for failed or high-risk audits."""
     lookup = chunks_by_id(chunks)
     query_by_id = {query["query_id"]: query for query in queries}
     draft_by_id = {draft["query_id"]: draft for draft in drafts}
@@ -761,12 +799,14 @@ def generate_revised_answers(
 
 
 def retrieval_metrics(queries: list[dict[str, Any]], retrieval_results: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Compute recall@k and hit@k when expected evidence is available."""
     annotated = [query for query in queries if "expected_evidence" in query]
     if not annotated:
         return None
     retrieval_by_id = {result["query_id"]: result for result in retrieval_results}
     per_query = []
     hits = 0
+    recalls = []
     for query in annotated:
         expected = query["expected_evidence"]
         if isinstance(expected, str):
@@ -775,10 +815,117 @@ def retrieval_metrics(queries: list[dict[str, Any]], retrieval_results: list[dic
             expected_set = set(expected)
         retrieved_ids = {item["chunk_id"] for item in retrieval_by_id[query["query_id"]]["retrieved_chunks"]}
         retrieved_docs = {item["document_name"] for item in retrieval_by_id[query["query_id"]]["retrieved_chunks"]}
-        hit = bool(expected_set & retrieved_ids) or bool(expected_set & retrieved_docs)
+        matched = expected_set & (retrieved_ids | retrieved_docs)
+        hit = bool(matched)
+        recall = len(matched) / max(1, len(expected_set))
         hits += int(hit)
-        per_query.append({"query_id": query["query_id"], "hit_at_k": hit, "expected_evidence": sorted(expected_set)})
-    return {"evaluated_queries": len(annotated), "hit_at_k": hits / len(annotated), "per_query": per_query}
+        recalls.append(recall)
+        per_query.append(
+            {
+                "query_id": query["query_id"],
+                "hit_at_k": hit,
+                "recall_at_k": recall,
+                "expected_evidence": sorted(expected_set),
+                "matched_evidence": sorted(matched),
+            }
+        )
+    return {
+        "evaluated_queries": len(annotated),
+        "hit_at_k": hits / len(annotated),
+        "recall_at_k": sum(recalls) / len(recalls),
+        "per_query": per_query,
+    }
+
+
+def validation_check_summary(validation: dict[str, Any]) -> dict[str, Any]:
+    """Summarize validation errors into named pass/fail checks."""
+    checks = [
+        {
+            "name": "required artifacts exist",
+            "passed": not any(error.startswith("Missing required artifact") for error in validation["errors"]),
+        },
+        {
+            "name": "every query has retrieval results",
+            "passed": not any("missing retrieval result" in error for error in validation["errors"]),
+        },
+        {
+            "name": "draft labels are allowed",
+            "passed": not any("draft label not allowed" in error for error in validation["errors"]),
+        },
+        {
+            "name": "draft citations reference retrieved chunks",
+            "passed": not any("draft citations not in retrieved chunks" in error for error in validation["errors"]),
+        },
+        {
+            "name": "one draft LLM call record per query",
+            "passed": not any("draft LLM call record" in error for error in validation["errors"]),
+        },
+        {
+            "name": "one audit LLM call record per query",
+            "passed": not any("audit LLM call record" in error for error in validation["errors"]),
+        },
+        {
+            "name": "one audit result per query",
+            "passed": not any("one audit per query" in error for error in validation["errors"]),
+        },
+    ]
+    passed = sum(1 for check in checks if check["passed"])
+    return {"passed": passed, "failed": len(checks) - passed, "total": len(checks), "checks": checks}
+
+
+def evaluation_metrics(
+    queries: list[dict[str, Any]],
+    retrieval_results: list[dict[str, Any]],
+    drafts: list[dict[str, Any]],
+    audits: list[dict[str, Any]],
+    review: dict[str, Any],
+    retrieval_metric_result: dict[str, Any] | None,
+    validation: dict[str, Any],
+) -> dict[str, Any]:
+    """Compute run-level quality metrics used in reports and README results."""
+    query_count = len(queries)
+    final_context_by_query = {item["query_id"]: set(item["final_context_chunk_ids"]) for item in review["reviewed_contexts"]}
+    retrieved_by_query = {
+        item["query_id"]: {chunk["chunk_id"] for chunk in item["retrieved_chunks"]}
+        for item in retrieval_results
+    }
+    supported_count = sum(1 for draft in drafts if draft["label"] == "supported")
+    audit_pass_count = sum(1 for audit in audits if audit["audit_label"] == "pass")
+    grounded_count = 0
+    grounding_details = []
+    audit_by_query = {audit["query_id"]: audit for audit in audits}
+    for draft in drafts:
+        query_id = draft["query_id"]
+        citations = set(draft["citations"])
+        citation_ok = bool(citations) and citations <= retrieved_by_query.get(query_id, set())
+        final_context_ok = citations <= final_context_by_query.get(query_id, set())
+        audit_ok = audit_by_query[query_id]["audit_label"] == "pass"
+        grounded = citation_ok and final_context_ok and audit_ok
+        grounded_count += int(grounded)
+        grounding_details.append(
+            {
+                "query_id": query_id,
+                "grounded": grounded,
+                "citations": sorted(citations),
+                "citation_ids_in_retrieval": citation_ok,
+                "citation_ids_in_final_context": final_context_ok,
+                "audit_passed": audit_ok,
+            }
+        )
+    return {
+        "total_queries": query_count,
+        "retrieval_recall_at_k": None if retrieval_metric_result is None else retrieval_metric_result["recall_at_k"],
+        "retrieval_hit_at_k": None if retrieval_metric_result is None else retrieval_metric_result["hit_at_k"],
+        "supported_answers": supported_count,
+        "supported_rate": supported_count / max(1, query_count),
+        "audit_passed": audit_pass_count,
+        "audit_pass_rate": audit_pass_count / max(1, query_count),
+        "grounding_verified": grounded_count,
+        "grounding_verification_rate": grounded_count / max(1, query_count),
+        "validation_pass_rate": 1.0 if validation["valid"] else 0.0,
+        "validation_checks": validation_check_summary(validation),
+        "per_query_grounding": grounding_details,
+    }
 
 
 def retrieval_error_analysis(
@@ -786,6 +933,7 @@ def retrieval_error_analysis(
     audits: list[dict[str, Any]],
     review: dict[str, Any],
 ) -> list[dict[str, str]]:
+    """Classify observable retrieval issues from scores, overrides, and audits."""
     audit_by_id = {audit["query_id"]: audit for audit in audits}
     review_by_id = {item["query_id"]: item for item in review["reviewed_contexts"]}
     analysis = []
@@ -818,6 +966,7 @@ def write_final_report(
     revised: list[dict[str, Any]],
     error_analysis: list[dict[str, str]],
 ) -> None:
+    """Write the final human-readable evaluation report after audit."""
     draft_by_id = {draft["query_id"]: draft for draft in drafts}
     audit_by_id = {audit["query_id"]: audit for audit in audits}
     revised_by_id = {answer["query_id"]: answer for answer in revised}
@@ -874,6 +1023,7 @@ def write_final_report(
 
 
 def validate_artifacts(policy: dict[str, Any], queries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Run lightweight in-pipeline validation before finalising results."""
     errors = []
     for name in REQUIRED_ROOT_ARTIFACTS:
         if not (ROOT / name).exists():
@@ -906,6 +1056,7 @@ def validate_artifacts(policy: dict[str, Any], queries: list[dict[str, Any]]) ->
 
 
 def read_llm_calls() -> list[dict[str, Any]]:
+    """Read the JSONL LLM call log for validation checks."""
     if not LLM_CALLS_PATH.exists():
         return []
     calls = []
@@ -920,6 +1071,7 @@ def read_llm_calls() -> list[dict[str, Any]]:
 
 
 def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
+    """Execute the full staged RAG pipeline from disk inputs to final report."""
     load_env(ROOT / ".env")
     clean_generated_artifacts()
     save_stage_artifact("INIT", {"input": {"argv": vars(args)}, "output": {"stage_count": len(STAGES)}, "json_artifact": None})
@@ -983,6 +1135,8 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
 
     validation = validate_artifacts(policy, queries)
     save_stage_artifact("VALIDATION_COMPLETE", {"input": {"artifacts": REQUIRED_ROOT_ARTIFACTS}, "output": validation, "json_artifact": None})
+    eval_metrics = evaluation_metrics(queries, retrieval_results, drafts, audits, review, metrics, validation)
+    write_json(ROOT / "evaluation_metrics.json", eval_metrics)
     if not validation["valid"]:
         raise PipelineError("Validation failed: " + "; ".join(validation["errors"]))
 
@@ -991,6 +1145,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         "queries": len(queries),
         "chunks": len(chunks),
         "llm_mode": args.llm_mode,
+        "evaluation_metrics": "evaluation_metrics.json",
         "required_artifacts": REQUIRED_ROOT_ARTIFACTS,
     }
     save_stage_artifact("RESULTS_FINALISED", {"input": {"validation": validation}, "output": final, "json_artifact": None})
@@ -998,6 +1153,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
+    """Parse command-line options for local, Azure, and review modes."""
     parser = argparse.ArgumentParser(description="Replayable mini RAG pipeline.")
     parser.add_argument("--llm-mode", choices=["local", "azure"], default="local")
     parser.add_argument("--interactive-review", action="store_true", help="Pause for terminal retrieval overrides.")
@@ -1006,6 +1162,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Command-line entrypoint that reports pipeline errors clearly."""
     try:
         result = run_pipeline(parse_args(argv or sys.argv[1:]))
     except PipelineError as exc:
